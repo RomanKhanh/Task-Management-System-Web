@@ -6,7 +6,7 @@ import * as taskService from "../services/taskService";
 import * as projectService from "../services/projectService";
 import * as userService from "../services/userService";
 import { commentService } from "../services/commentService";
-import { fetchNotifications, markNotificationRead } from "../services/notificationService";
+import { fetchNotifications, markNotificationRead, markAllNotificationsRead } from "../services/notificationService";
 import * as subtaskService from "../services/subtaskService";
 
 interface AppContextType {
@@ -99,8 +99,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   loadTasks();
 }, []);
-  const [subtasks, setSubtasks] = useState([]);
- 
 const loadSubtasks = async (taskId: string) => {
   try {
     const data = await subtaskService.fetchSubtasks(taskId);
@@ -109,6 +107,24 @@ const loadSubtasks = async (taskId: string) => {
     console.error(err);
   }
 };
+
+  const [subtasks, setSubtasks] = useState([]);
+  useEffect(() => {
+  const loadSubtasks = async () => {
+    try {
+      const data = await subtaskService.getSubtasks(taskId);
+      setSubtasks(data);
+    } catch (err) {
+      console.error("Failed to fetch subtasks:", err);
+    }
+  };
+
+  if (taskId) {
+    loadSubtasks();
+  }
+}, [taskId]);
+ 
+
 
   const [comments, setComments] = useState<Comment[]>([]);
 
@@ -434,6 +450,21 @@ const loadComment = async (taskId: string) => {
     console.error(err);
   }
 };
+  const markAllRead = async (userId) => {
+  try {
+
+    await markAllNotificationsRead(userId);
+
+    setNotifications(prev =>
+      prev.map(n =>
+        n.userId === userId ? { ...n, isRead: true } : n
+      )
+    );
+
+  } catch (err) {
+    console.error(err);
+  }
+};
 
   return (
     <AppContext.Provider value={{
@@ -444,7 +475,7 @@ const loadComment = async (taskId: string) => {
       tasks, addTask, updateTask, deleteTask,
       subtasks, addSubtask, updateSubtask, deleteSubtask,loadSubtasks,
       comments, addComment, loadComment,
-      notifications, markNotificationRead: markNotificationReadHandler, loadNotifications
+      notifications, markNotificationRead: markNotificationReadHandler, loadNotifications, markAllRead,
     }}>
       {children}
     </AppContext.Provider>

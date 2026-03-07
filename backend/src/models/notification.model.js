@@ -44,3 +44,16 @@ export const markNotificationRead = async (id) => {
       WHERE id = @id
     `);
 };
+
+export const markAllNotificationsRead = async (userId) => {
+
+  const pool = await poolPromise;
+
+  await pool.request()
+    .input("userId", sql.UniqueIdentifier, userId)
+    .query(`
+      UPDATE Notifications
+      SET isRead = 1
+      WHERE userId = @userId
+    `);
+};

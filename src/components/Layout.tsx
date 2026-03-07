@@ -5,13 +5,14 @@ import { useAppContext } from '../store/AppContext';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { motion, AnimatePresence } from 'motion/react';
+import * as notificationService from "../services/notificationService";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 export const Layout = () => {
-  const { currentUser, logout, notifications, markNotificationRead } = useAppContext();
+  const { currentUser, logout, notifications, markNotificationRead, markAllRead } = useAppContext();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
@@ -22,6 +23,7 @@ export const Layout = () => {
   }
 
   const unreadCount = notifications.filter(n => n.userId === currentUser.id && !n.isRead).length;
+  
   const userNotifications = notifications.filter(n => n.userId === currentUser.id).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const handleLogout = () => {
@@ -118,7 +120,14 @@ export const Layout = () => {
                   "relative p-2.5 text-slate-500 hover:bg-slate-50 rounded-xl transition-all duration-200",
                   showNotifications && "bg-slate-50 text-indigo-600"
                 )}
-                onClick={() => setShowNotifications(!showNotifications)}
+                // onClick={() => setShowNotifications(!showNotifications)}
+                onClick={() => {
+                  setShowNotifications(!showNotifications);
+
+                  if (!showNotifications && unreadCount > 0) {
+                    markAllRead(currentUser.id);
+                  }
+                }}
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (

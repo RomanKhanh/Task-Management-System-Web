@@ -11,3 +11,7 @@ export const fetchNotifications = async (userId) => {
 export const markNotificationRead = async (id) => {
   await axios.put(`${API}/${id}/read`);
 };
+
+export const markAllNotificationsRead = async (userId) => {
+  await axios.put(`${API}/read-all/${userId}`);
+};

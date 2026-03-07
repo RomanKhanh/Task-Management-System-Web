@@ -1,7 +1,8 @@
 import {
   createNotification,
   getNotificationsByUser,
-  markNotificationRead
+  markNotificationRead,
+  markAllNotificationsRead
 } from "../models/notification.model.js";
 
 
@@ -57,4 +58,13 @@ export const markAsRead = async (req, res) => {
     console.error(err);
     res.status(500).send("Server error");
   }
+};
+
+
+export const markAllAsRead = async (req, res) => {
+  const { userId } = req.params;
+
+  await markAllNotificationsRead(userId);
+
+  res.json({ message: "All notifications marked as read" });
 };
