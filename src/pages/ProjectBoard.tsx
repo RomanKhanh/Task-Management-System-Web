@@ -26,7 +26,7 @@ const STATUS_CONFIG: Record<TaskStatus, { color: string, bg: string, icon: any }
 export const ProjectBoard = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { projects, tasks, subtasks, users, currentUser, addTask, updateTask, deleteTask, comments, addComment, loadComment, addSubtask, updateSubtask, deleteSubtask } = useAppContext();
+  const { projects, tasks, subtasks, users, currentUser, addTask, updateTask, deleteTask, comments, addComment, loadComment, addSubtask, updateSubtask, deleteSubtask, loadSubtasks } = useAppContext();
   
   const project = projects.find(p => p.id === id);
   const projectTasks = tasks.filter(t => t.projectId === id);
@@ -70,8 +70,9 @@ export const ProjectBoard = () => {
     );
   }
 
-  const handleOpenTaskModal = (task?: Task) => {
+  const handleOpenTaskModal = async (task?: Task) => {
     if (task) {
+      await loadSubtasks(task.id);
       setSelectedTask(task);
       setTaskTitle(task.title);
       setTaskDesc(task.description);

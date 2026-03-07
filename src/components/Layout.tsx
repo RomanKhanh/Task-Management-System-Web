@@ -1,18 +1,19 @@
 import React from 'react';
-import { Outlet, NavLink, useNavigate, Navigate, useLocation } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, Navigate, useLocation, useParams } from 'react-router-dom';
 import { LayoutDashboard, FolderKanban, Bell, LogOut, Menu, X, Search, Users } from 'lucide-react';
 import { useAppContext } from '../store/AppContext';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { motion, AnimatePresence } from 'motion/react';
 import * as notificationService from "../services/notificationService";
+import { useEffect } from 'react';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 export const Layout = () => {
-  const { currentUser, logout, notifications, markNotificationRead, markAllRead } = useAppContext();
+  const { currentUser, logout, notifications, markNotificationRead, markAllRead, loadSubtasks } = useAppContext();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
@@ -26,10 +27,12 @@ export const Layout = () => {
   
   const userNotifications = notifications.filter(n => n.userId === currentUser.id).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
+  
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
+
 
   const navItems = [
     { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
