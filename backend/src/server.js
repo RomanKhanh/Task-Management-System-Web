@@ -8,6 +8,11 @@ import userRoutes from "./routers/user.routes.js";
 import commentRoutes from "./routers/comment.routes.js";
 import notificationRoutes from "./routers/notification.routes.js";
 import { startDeadlineChecker } from "./jobs/deadlineChecker.js";
+import subtaskRoutes from "./routers/subtask.routes.js";
+
+
+
+
 
 
 dotenv.config();
@@ -22,6 +27,7 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/comments", commentRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/subtasks", subtaskRoutes);
 
 app.get("/", (req, res) => {
   res.send("Backend is running...");

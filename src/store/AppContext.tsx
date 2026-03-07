@@ -7,6 +7,7 @@ import * as projectService from "../services/projectService";
 import * as userService from "../services/userService";
 import { commentService } from "../services/commentService";
 import { fetchNotifications, markNotificationRead } from "../services/notificationService";
+import * as subtaskService from "../services/subtaskService";
 
 interface AppContextType {
   currentUser: User | null;
@@ -32,6 +33,7 @@ interface AppContextType {
   addSubtask: (subtask: Omit<Subtask, 'id'>) => void;
   updateSubtask: (id: string, subtask: Partial<Subtask>) => void;
   deleteSubtask: (id: string) => void;
+  loadSubtasks: (taskId: string) => void;
   
   comments: Comment[];
   addComment: (comment: Omit<Comment, 'id' | 'createdAt'>) => void;
@@ -97,7 +99,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   loadTasks();
 }, []);
-  const [subtasks, setSubtasks] = useState<Subtask[]>(() => loadFromStorage('taskflow_subtasks', []));
+  const [subtasks, setSubtasks] = useState([]);
+ 
+const loadSubtasks = async (taskId: string) => {
+  try {
+    const data = await subtaskService.fetchSubtasks(taskId);
+    setSubtasks(data);
+  } catch (err) {
+    console.error(err);
+  }
+};
+
   const [comments, setComments] = useState<Comment[]>([]);
 
 useEffect(() => {
@@ -316,21 +328,49 @@ const deleteTask = async (id: string) => {
     console.error(err);
   }
 };
-  const addSubtask = (subtask: Omit<Subtask, 'id'>) => {
-    const newSubtask: Subtask = {
-      ...subtask,
-      id: uuidv4(),
-    };
-    setSubtasks([...subtasks, newSubtask]);
-  };
+  const addSubtask = async (subtaskData: any) => {
+  try {
 
-  const updateSubtask = (id: string, updatedFields: Partial<Subtask>) => {
-    setSubtasks(subtasks.map(st => st.id === id ? { ...st, ...updatedFields } : st));
-  };
+    await subtaskService.createSubtask(subtaskData);
 
-  const deleteSubtask = (id: string) => {
-    setSubtasks(subtasks.filter(st => st.id !== id));
-  };
+    const updated = await subtaskService.fetchSubtasks(subtaskData.taskId);
+
+    setSubtasks(updated);
+
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+  const updateSubtask = async (id: string, status: string) => {
+  try {
+
+    await subtaskService.updateSubtaskStatus(id, status);
+
+    setSubtasks(prev =>
+      prev.map(st =>
+        st.id === id ? { ...st, status } : st
+      )
+    );
+
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+  const deleteSubtask = async (id: string) => {
+  try {
+
+    await subtaskService.deleteSubtask(id);
+
+    setSubtasks(prev =>
+      prev.filter(st => st.id !== id)
+    );
+
+  } catch (err) {
+    console.error(err);
+  }
+};
 
   // const addComment = (comment: Omit<Comment, 'id' | 'createdAt'>) => {
   //   const newComment: Comment = {
@@ -402,7 +442,7 @@ const loadComment = async (taskId: string) => {
       users, deleteUser, resetData,
       projects, addProject, updateProject, deleteProject,
       tasks, addTask, updateTask, deleteTask,
-      subtasks, addSubtask, updateSubtask, deleteSubtask,
+      subtasks, addSubtask, updateSubtask, deleteSubtask,loadSubtasks,
       comments, addComment, loadComment,
       notifications, markNotificationRead: markNotificationReadHandler, loadNotifications
     }}>

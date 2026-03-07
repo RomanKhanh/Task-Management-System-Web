@@ -6,8 +6,8 @@ import { createNotification } from "../models/notification.model.js";
 export const startDeadlineChecker = () => {
 
   
-  cron.schedule("* * * * *", async () => {
-        console.log("Cron running...");
+  cron.schedule("0 0 * * *", async () => {
+        
     try {
 
       const pool = await poolPromise;

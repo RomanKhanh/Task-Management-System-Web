@@ -460,7 +460,12 @@ export const ProjectBoard = () => {
                         {subtasks.filter(st => st.taskId === selectedTask.id).map(st => (
                           <div key={st.id} className="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
                             <button 
-                              onClick={() => updateSubtask(st.id, { status: st.status === 'Done' ? 'To Do' : 'Done' })}
+                              onClick={() =>
+                                updateSubtask(
+                                  st.id,
+                                  st.status === "Done" ? "To Do" : "Done"
+                                )
+                              }
                               className={cn(
                                 "h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0",
                                 st.status === 'Done' ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-300 text-transparent hover:border-indigo-500"
