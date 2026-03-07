@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../store/AppContext';
 import { LogIn, ShieldCheck, ArrowRight, UserPlus, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import * as userService from "../services/userService";
+
 
 export const Login = () => {
-  const { users, login, register, resetData } = useAppContext();
+  const { users, login, register, resetData, setCurrentUser } = useAppContext();
   const navigate = useNavigate();
   const [isRegistering, setIsRegistering] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -24,37 +26,125 @@ export const Login = () => {
 
   const hasAdmin = users.some(u => u.role === 'Admin');
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    if (loginEmail && loginPassword) {
-      setIsLoading(true);
-      await new Promise(resolve => setTimeout(resolve, 600));
-      const success = login(loginEmail, loginPassword);
-      if (success) {
-        navigate('/');
-      } else {
-        setError('Invalid email or password');
-        setIsLoading(false);
-      }
-    }
-  };
+  // const handleLogin = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   setError('');
+  //   if (loginEmail && loginPassword) {
+  //     setIsLoading(true);
+  //     await new Promise(resolve => setTimeout(resolve, 600));
+  //     const success = login(loginEmail, loginPassword);
+  //     if (success) {
+  //       navigate('/');
+  //     } else {
+  //       setError('Invalid email or password');
+  //       setIsLoading(false);
+  //     }
+  //   }
+  // };
+//   const handleLogin = async (e: React.FormEvent) => {
+//   e.preventDefault();
+//   setError("");
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    if (name && email && password) {
-      setIsLoading(true);
-      await new Promise(resolve => setTimeout(resolve, 600));
-      const result = register({ name, email, password, role });
-      if (result.success) {
-        navigate('/');
-      } else {
-        setError(result.message || 'Registration failed');
-        setIsLoading(false);
-      }
-    }
-  };
+//   try {
+//     setIsLoading(true);
+
+//     const user = await userService.loginUser(loginEmail, loginPassword);
+
+//     if (user) {
+//       navigate("/");
+//     } else {
+//       setError("Invalid email or password");
+//     }
+
+//   } catch (err) {
+//     setError("Login failed");
+//   } finally {
+//     setIsLoading(false);
+//   }
+// };
+const handleLogin = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setError("");
+
+  try {
+    setIsLoading(true);
+
+    const user = await userService.loginUser(loginEmail, loginPassword);
+    setCurrentUser(user);
+    // check user
+    console.log("LOGIN USER:", user);
+
+    localStorage.setItem("taskflow_user", JSON.stringify(user));
+    login(user.email, user.password); 
+
+    navigate("/");
+
+  } catch (err) {
+    console.error(err)
+    setError("Invalid email or password");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+  // const handleRegister = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   setError('');
+  //   if (name && email && password) {
+  //     setIsLoading(true);
+  //     await new Promise(resolve => setTimeout(resolve, 600));
+  //     const result = register({ name, email, password, role });
+  //     if (result.success) {
+  //       navigate('/');
+  //     } else {
+  //       setError(result.message || 'Registration failed');
+  //       setIsLoading(false);
+  //     }
+  //   }
+  // };
+//   const handleRegister = async (e: React.FormEvent) => {
+//   e.preventDefault();
+
+//   try {
+//     await userService.registerUser({
+//       name,
+//       email,
+//       password,
+//       role
+//     });
+
+//     const user = await userService.loginUser(email, password);
+
+//     if (user) {
+//       navigate("/projects");
+//     }
+
+//   } catch (err) {
+//     setError("Register failed");
+//   }
+// };
+const handleRegister = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  try {
+    await userService.registerUser({
+      name,
+      email,
+      password,
+      role
+    });
+
+    alert("Register success! Please login.");
+
+      navigate("/");
+
+
+  } catch {
+    setError("Register failed");
+  }
+};
+  // 👇 tạo ở đây, trên function Register()
+
 
   const handleResetData = () => {
     resetData();

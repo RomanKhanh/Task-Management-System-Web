@@ -21,7 +21,7 @@ export const Layout = () => {
     return <Navigate to="/login" replace />;
   }
 
-  const unreadCount = notifications.filter(n => n.userId === currentUser.id && !n.read).length;
+  const unreadCount = notifications.filter(n => n.userId === currentUser.id && !n.isRead).length;
   const userNotifications = notifications.filter(n => n.userId === currentUser.id).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const handleLogout = () => {
@@ -154,11 +154,11 @@ export const Layout = () => {
                             key={n.id} 
                             className={cn(
                               "p-4 border-b border-slate-50 cursor-pointer transition-colors hover:bg-slate-50", 
-                              !n.read && "bg-indigo-50/30"
+                              !n.isRead && "bg-indigo-50/30"
                             )}
                             onClick={() => markNotificationRead(n.id)}
                           >
-                            <p className={cn("text-sm leading-snug", !n.read ? "font-semibold text-slate-900" : "text-slate-600")}>
+                            <p className={cn("text-sm leading-snug", !n.isRead ? "font-semibold text-slate-900" : "text-slate-600")}>
                               {n.message}
                             </p>
                             <p className="text-[10px] font-medium text-slate-400 mt-1.5 uppercase tracking-wider">

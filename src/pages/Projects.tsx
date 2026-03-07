@@ -98,7 +98,7 @@ export const Projects = () => {
                   
                   <div className="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between">
                     <div className="flex -space-x-2">
-                      {project.memberIds.slice(0, 3).map((id, i) => {
+                      {project.memberIds?.slice(0, 3).map((id, i) => {
                         const user = users.find(u => u.id === id);
                         return (
                           <img 
@@ -109,7 +109,7 @@ export const Projects = () => {
                           />
                         );
                       })}
-                      {project.memberIds.length > 3 && (
+                      {project.memberIds?.length > 3 && (
                         <div className="h-7 w-7 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-500">
                           +{project.memberIds.length - 3}
                         </div>

@@ -8,6 +8,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { motion, AnimatePresence } from 'motion/react';
 import { GanttChart } from '../components/GanttChart';
+import { useEffect } from 'react';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -25,7 +26,7 @@ const STATUS_CONFIG: Record<TaskStatus, { color: string, bg: string, icon: any }
 export const ProjectBoard = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { projects, tasks, subtasks, users, currentUser, addTask, updateTask, deleteTask, comments, addComment, addSubtask, updateSubtask, deleteSubtask } = useAppContext();
+  const { projects, tasks, subtasks, users, currentUser, addTask, updateTask, deleteTask, comments, addComment, loadComment, addSubtask, updateSubtask, deleteSubtask } = useAppContext();
   
   const project = projects.find(p => p.id === id);
   const projectTasks = tasks.filter(t => t.projectId === id);
@@ -34,6 +35,12 @@ export const ProjectBoard = () => {
   const [viewMode, setViewMode] = useState<'board' | 'gantt'>('board');
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [newComment, setNewComment] = useState('');
+  useEffect(() => {
+  if (selectedTask) {
+    loadComment(selectedTask.id);
+  }
+}, [selectedTask]);
   
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDesc, setTaskDesc] = useState('');
@@ -42,7 +49,7 @@ export const ProjectBoard = () => {
   const [taskStartDate, setTaskStartDate] = useState('');
   const [taskDeadline, setTaskDeadline] = useState('');
   
-  const [newComment, setNewComment] = useState('');
+  
   
   // Subtask form state
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
@@ -116,17 +123,23 @@ export const ProjectBoard = () => {
     setIsTaskModalOpen(false);
   };
 
-  const handleAddComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentUser || !selectedTask || !newComment.trim()) return;
-    
-    addComment({
-      taskId: selectedTask.id,
-      userId: currentUser.id,
-      content: newComment.trim(),
-    });
-    setNewComment('');
-  };
+  const handleAddComment = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  if (!currentUser || !selectedTask || !newComment.trim()) return;
+    // DEBUG
+  console.log("Selected Task:", selectedTask);
+
+  await addComment({
+    taskId: selectedTask.id,
+    userId: currentUser.id,
+    content: newComment.trim(),
+    assigneeId: selectedTask.assigneeId
+  });
+  await loadComment(selectedTask.id);
+
+  setNewComment('');
+};
 
   const handleAddSubtask = () => {
     if (!selectedTask || !newSubtaskTitle.trim()) return;
@@ -538,12 +551,12 @@ export const ProjectBoard = () => {
                         Discussion
                       </h4>
                       <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
-                        {comments.filter(c => c.taskId === selectedTask.id).length}
+                        {comments.filter(c => String(c.taskId) === String(selectedTask.id)).length}
                       </span>
                     </div>
                     
                     <div className="flex-1 overflow-y-auto space-y-6 mb-8 pr-2 custom-scrollbar">
-                      {comments.filter(c => c.taskId === selectedTask.id).length === 0 ? (
+                      {comments.filter(c => String(c.taskId) === String(selectedTask.id)).length === 0 ? (
                         <div className="text-center py-12">
                           <div className="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-3">
                             <MessageSquare className="h-6 w-6 text-slate-200" />
@@ -551,7 +564,7 @@ export const ProjectBoard = () => {
                           <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No activity yet</p>
                         </div>
                       ) : (
-                        comments.filter(c => c.taskId === selectedTask.id).map(comment => {
+                        comments.filter(c => String(c.taskId) === String(selectedTask?.id)).map(comment => {
                           const user = users.find(u => u.id === comment.userId);
                           return (
                             <div key={comment.id} className="group">
@@ -582,7 +595,8 @@ export const ProjectBoard = () => {
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' && !e.shiftKey) {
                               e.preventDefault();
-                              handleAddComment(e);
+                              // handleAddComment(e);
+                              (e.target as HTMLTextAreaElement).form?.requestSubmit();
                             }
                           }}
                         />
