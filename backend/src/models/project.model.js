@@ -27,7 +27,7 @@ export const Project = {
   async getById(id) {
     const pool = await poolPromise;
     const result = await pool.request()
-      .input("id", sql.Int, id)
+      .input("id", sql.UniqueIdentifier, id)
       .query("SELECT * FROM Projects WHERE id = @id");
 
     return result.recordset[0];
@@ -36,7 +36,7 @@ export const Project = {
   async update(id, name) {
     const pool = await poolPromise;
     const result = await pool.request()
-      .input("id", sql.Int, id)
+      .input("id", sql.UniqueIdentifier, id)
       .input("name", sql.NVarChar, name)
       .query(`
         UPDATE Projects
@@ -51,7 +51,7 @@ export const Project = {
   async delete(id) {
     const pool = await poolPromise;
     await pool.request()
-      .input("id", sql.Int, id)
+      .input("id", sql.UniqueIdentifier, id)
       .query("DELETE FROM Projects WHERE id = @id");
 
     return { message: "Project deleted successfully" };
