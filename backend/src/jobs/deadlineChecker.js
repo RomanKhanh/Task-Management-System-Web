@@ -5,9 +5,9 @@ import { createNotification } from "../models/notification.model.js";
 
 export const startDeadlineChecker = () => {
 
-  // chạy mỗi 1 phút
-  cron.schedule("0 0 * * *", async () => {
-
+  
+  cron.schedule("* * * * *", async () => {
+        console.log("Cron running...");
     try {
 
       const pool = await poolPromise;
@@ -15,7 +15,7 @@ export const startDeadlineChecker = () => {
       const result = await pool.request().query(`
         SELECT *
         FROM Tasks
-        WHERE deadline < GETDATE()
+        WHERE CAST(deadline AS DATE) < CAST(GETDATE() AS DATE)
         AND deadlineNotified = 0
         AND status != 'Done'
       `);
